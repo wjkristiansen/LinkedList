@@ -15,56 +15,56 @@ namespace LinkedListTest
 		{
 			struct IntElement
 			{
+				DECLARE_LIST_ELEMENT(IntElement);
+
 				IntElement(int v = 0) : value(v) {}
 				int value;
 			};
 
-			ListEntry<IntElement> list;
+			IntElement elements[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+			CLinkedList<IntElement> list;
 
-			ListEntry<IntElement> elements[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+			Assert::IsTrue(list.GetHead() == nullptr);
+			Assert::IsTrue(list.GetTail() == nullptr);
+			Assert::IsTrue(list.GetSize() == 0);
+			Assert::IsTrue(list.IsEmpty());
 
-			Assert::IsTrue(list.pNext == &list);
-			Assert::IsTrue(list.pPrev == &list);
+			list.PushHead(&elements[5]);
+			list.PushTail(&elements[6]);
+			list.InsertAfter(&elements[1], list.GetHead());
+			Assert::IsTrue(list.GetSize() == 3);
+			Assert::IsFalse(list.IsEmpty());
 
-			Assert::IsTrue(ListIsEmpty(list));
-
-			ListAppend(&elements[5], list);
-			ListAppend(&elements[6], list);
-			elements[1].InsertAfter(&elements[5]);
-
-			auto *node = ListGetFirst(list);
+			IntElement *node = list.GetHead();
 			Assert::IsTrue(((IntElement *)node)->value == 5);
 			node = node->pNext;
 			Assert::IsTrue(node->value == 1);
 			node = node->pNext;
 			Assert::IsTrue(node->value == 6);
-			Assert::IsTrue(ListIsEnd(node->pNext, list));
+			Assert::IsTrue(node->pNext == nullptr);
+			Assert::IsTrue(list.GetTail() == node);
 
 			node = node->pPrev;
 			Assert::IsTrue(node->value == 1);
 
-			node = node->Remove();
+			node = list.Remove(&elements[1]);
 			Assert::IsTrue(node == &elements[6]);
-			Assert::IsTrue(elements[1].pNext = &elements[1]);
-			Assert::IsTrue(elements[1].pPrev = &elements[1]);
-			Assert::IsTrue(elements[0].pNext = &elements[2]);
-			Assert::IsTrue(elements[2].pPrev = &elements[0]);
+			Assert::IsTrue(elements[1].pNext == nullptr);
+			Assert::IsTrue(elements[1].pPrev == nullptr);
+			Assert::IsTrue(elements[5].pNext == &elements[6]);
+			Assert::IsTrue(elements[6].pPrev == &elements[5]);
+			Assert::IsTrue(list.GetSize() == 2);
 
-			node = ListGetFirst(list);
+			node = list.PopHead();
 			Assert::IsTrue(node->value == 5);
-			node = node->pNext;
-			Assert::IsTrue(node->value == 6);
-			Assert::IsTrue(ListIsEnd(node->pNext, list));
+			Assert::IsTrue(node == &elements[5]);
+			Assert::IsTrue(list.GetSize() == 1);
 
-			Assert::IsTrue(ListIsEnd(ListGetFirst(list)->pPrev, list));
-
-			node = elements[5].Remove();
-			Assert::IsTrue(node == ListGetFirst(list));
-			Assert::IsTrue(node == &elements[6]);
-
-			node = node->Remove();
-			Assert::IsTrue(ListIsEnd(node, list));
-			Assert::IsTrue(ListIsEmpty(list));
+			Assert::IsTrue(list.GetTail() == &elements[6]);
+			node = list.Remove(list.GetTail());
+			Assert::IsTrue(node == nullptr);
+			Assert::IsTrue(list.GetSize() == 0);
+			Assert::IsTrue(list.IsEmpty());
 		}
 	};
 }
