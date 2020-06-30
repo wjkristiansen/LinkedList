@@ -6,74 +6,71 @@
 
 namespace LinkedList
 {
-    template<class _ContainerType>
-    struct ListEntry : public _ContainerType
+    template<class _Base>
+    struct ListEntry : public _Base
     {
         ListEntry *pPrev;
         ListEntry *pNext;
-        ListEntry() :
+        template<typename ...Args>
+        ListEntry(Args... args) :
+            _Base(args...),
             pPrev(this),
             pNext(this) {}
+
+        void InsertAfter(ListEntry *pNode)
+        {
+            pNext = pNode->pNext;
+            pNode->pNext = this;
+            pNext->pPrev = this;
+            pPrev = pNode;
+        }
+
+        void InsertBefore(ListEntry *pNode)
+        {
+            pPrev = pNode->pPrev;
+            pNode->pPrev = this;
+            pPrev->pNext = this;
+            pNext = pNode;
+        }
+
+        ListEntry *Remove()
+        {
+            auto pNextOld = pNext;
+            auto pPrevOld = pPrev;
+            pPrevOld->pNext = pNextOld;
+            pNextOld->pPrev = pPrevOld;
+            pPrev = this;
+            pNext = this;
+            return pNextOld;
+        }
     };
 
-    template<class _ContainerType>
-    void ListInsertAfter(ListEntry<_ContainerType> *pNew, ListEntry<_ContainerType> *pNode)
+    template<class _Base>
+    void ListAppend(ListEntry<_Base> *pNode, ListEntry<_Base> &List)
     {
-        auto pNext = pNode->pNext;
-        pNew->pPrev = pNode;
-        pNew->pNext = pNext;
-        pNode->pNext = pNew;
-        pNext->pPrev = pNew;
+        pNode->InsertBefore(&List);
     }
 
-    template<class _ContainerType>
-    void ListInsertBefore(ListEntry<_ContainerType> *pNew, ListEntry<_ContainerType> *pNode)
-    {
-        auto pPrev = pNode->pPrev;
-        pNew->pNext = pNode;
-        pNew->pPrev = pPrev;
-        pNode->pPrev = pNew;
-        pPrev->pNext = pNew;
-    }
-
-    template<class _ContainerType>
-    void ListAppend(ListEntry<_ContainerType> *pNew, ListEntry<_ContainerType> &List)
-    {
-        ListInsertBefore(pNew, &List);
-    }
-
-    template<class _ContainerType>
-    ListEntry<_ContainerType> *ListRemoveNode(ListEntry<_ContainerType> *pNode)
-    {
-        auto pNext = pNode->pNext;
-        auto pPrev = pNode->pPrev;
-        pNode->pPrev->pNext = pNext;
-        pNode->pNext->pPrev = pPrev;
-        pNode->pPrev = pNode;
-        pNode->pNext = pNode;
-        return pNext;
-    }
-
-    template<class _ContainerType>
-    ListEntry<_ContainerType> *ListGetFirst(ListEntry<_ContainerType> &List)
+    template<class _Base>
+    ListEntry<_Base> *ListGetFirst(ListEntry<_Base> &List)
     {
         return List.pNext;
     }
 
-    template<class _ContainerType>
-    ListEntry<_ContainerType> *ListGetLast(ListEntry<_ContainerType> &List)
+    template<class _Base>
+    ListEntry<_Base> *ListGetLast(ListEntry<_Base> &List)
     {
         return List.pPrev;
     }
 
-    template<class _ContainerType>
-    bool ListIsEnd(ListEntry<_ContainerType> *pNode, ListEntry<_ContainerType> &List)
+    template<class _Base>
+    bool ListIsEnd(ListEntry<_Base> *pNode, ListEntry<_Base> &List)
     {
         return pNode == &List;
     }
 
-    template<class _ContainerType>
-    bool ListIsEmpty(ListEntry<_ContainerType> &List)
+    template<class _Base>
+    bool ListIsEmpty(ListEntry<_Base> &List)
     {
         return List.pNext == &List;
     }

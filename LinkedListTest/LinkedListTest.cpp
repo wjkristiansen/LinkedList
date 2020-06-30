@@ -15,29 +15,25 @@ namespace LinkedListTest
 		{
 			struct IntElement
 			{
+				IntElement(int v = 0) : value(v) {}
 				int value;
 			};
 
 			ListEntry<IntElement> list;
 
-			ListEntry<IntElement> elements[16];
+			ListEntry<IntElement> elements[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
 
 			Assert::IsTrue(list.pNext == &list);
 			Assert::IsTrue(list.pPrev == &list);
-
-			for (int i = 0; i < _countof(elements); ++i)
-			{
-				elements[i].value = i;
-			}
 
 			Assert::IsTrue(ListIsEmpty(list));
 
 			ListAppend(&elements[5], list);
 			ListAppend(&elements[6], list);
-			ListInsertAfter(&elements[1], &elements[5]);
+			elements[1].InsertAfter(&elements[5]);
 
 			auto *node = ListGetFirst(list);
-			Assert::IsTrue(node->value == 5);
+			Assert::IsTrue(((IntElement *)node)->value == 5);
 			node = node->pNext;
 			Assert::IsTrue(node->value == 1);
 			node = node->pNext;
@@ -47,7 +43,7 @@ namespace LinkedListTest
 			node = node->pPrev;
 			Assert::IsTrue(node->value == 1);
 
-			node = ListRemoveNode(node);
+			node = node->Remove();
 			Assert::IsTrue(node == &elements[6]);
 			Assert::IsTrue(elements[1].pNext = &elements[1]);
 			Assert::IsTrue(elements[1].pPrev = &elements[1]);
@@ -62,11 +58,11 @@ namespace LinkedListTest
 
 			Assert::IsTrue(ListIsEnd(ListGetFirst(list)->pPrev, list));
 
-			node = ListRemoveNode(&elements[5]);
+			node = elements[5].Remove();
 			Assert::IsTrue(node == ListGetFirst(list));
 			Assert::IsTrue(node == &elements[6]);
 
-			node = ListRemoveNode(node);
+			node = node->Remove();
 			Assert::IsTrue(ListIsEnd(node, list));
 			Assert::IsTrue(ListIsEmpty(list));
 		}
