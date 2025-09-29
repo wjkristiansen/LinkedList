@@ -9,7 +9,8 @@ if(NOT GTest_FOUND)
     include(FetchContent)
     FetchContent_Declare(
         googletest
-        URL https://github.com/google/googletest/archive/03597a01ee50f33f9647fd2a4b5f4a0b4f3c9c37.zip
+        GIT_REPOSITORY https://github.com/google/googletest.git
+        GIT_TAG v1.14.0
     )
     # For Windows: Prevent overriding the parent project's compiler/linker settings
     set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
